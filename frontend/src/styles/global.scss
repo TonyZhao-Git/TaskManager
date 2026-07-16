@@ -1,0 +1,154 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background-color: #f5f7fa;
+  color: #303133;
+}
+
+// 响应式断点
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;
+
+// 通用工具类
+.page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+
+  @media (max-width: $breakpoint-md) {
+    padding: 12px;
+  }
+}
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  padding: 20px;
+  margin-bottom: 16px;
+
+  @media (max-width: $breakpoint-md) {
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+}
+
+// 优先级颜色
+.priority-urgent {
+  color: #f56c6c;
+}
+
+.priority-high {
+  color: #e6a23c;
+}
+
+.priority-medium {
+  color: #409eff;
+}
+
+.priority-low {
+  color: #909399;
+}
+
+// 进度条样式
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #ebeef5;
+  border-radius: 4px;
+  overflow: hidden;
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    background: linear-gradient(90deg, #409eff, #67c23a);
+
+    &.low {
+      background: linear-gradient(90deg, #f56c6c, #e6a23c);
+    }
+  }
+}
+
+// 时间轴样式
+.timeline-container {
+  position: relative;
+  padding-left: 30px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dcdfe6;
+  }
+}
+
+.timeline-node {
+  position: relative;
+  padding-bottom: 20px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #409eff;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #409eff;
+  }
+
+  &.completed::before {
+    background: #67c23a;
+    box-shadow: 0 0 0 2px #67c23a;
+  }
+}
+
+// 响应式隐藏
+.hide-on-mobile {
+  @media (max-width: $breakpoint-md) {
+    display: none !important;
+  }
+}
+
+.show-on-mobile {
+  display: none !important;
+  @media (max-width: $breakpoint-md) {
+    display: block !important;
+  }
+}
+
+// Element Plus 覆盖
+.el-table {
+  @media (max-width: $breakpoint-md) {
+    font-size: 13px;
+  }
+}
+
+.el-dialog {
+  @media (max-width: $breakpoint-md) {
+    width: 95% !important;
+    margin: 10px auto !important;
+  }
+}
+
+.el-form-item {
+  @media (max-width: $breakpoint-md) {
+    margin-bottom: 16px;
+  }
+}

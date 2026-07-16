@@ -1,0 +1,122 @@
+# ============================================
+# Alertmanager 配置 - 邮件 + 钉钉机器人 双通道告警
+# ============================================
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.163.com:465'
+  smtp_from: 'YOUR_EMAIL@163.com'
+  smtp_auth_username: 'YOUR_EMAIL@163.com'
+  smtp_auth_password: 'YOUR_SMTP_AUTH_CODE'
+  smtp_require_tls: false
+
+templates:
+  - '/usr/local/alertmanager/templates/*.tmpl'
+
+route:
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+  receiver: 'multi-channel-receiver'
+
+  routes:
+    # 紧急告警：邮件 + 钉钉(@所有人)
+    - match:
+        severity: critical
+      receiver: 'critical-email'
+      group_by: ['alertname', 'instance']
+      group_wait: 5s
+      group_interval: 15s
+      repeat_interval: 30m
+      continue: true
+
+    - match:
+        severity: critical
+      receiver: 'critical-dingtalk'
+      group_by: ['alertname', 'instance']
+      group_wait: 5s
+      group_interval: 15s
+      repeat_interval: 30m
+
+    # 警告告警：邮件 + 钉钉
+    - match:
+        severity: warning
+      receiver: 'warning-email'
+      group_by: ['alertname']
+      group_interval: 1m
+      repeat_interval: 2h
+      continue: true
+
+    - match:
+        severity: warning
+      receiver: 'warning-dingtalk'
+      group_by: ['alertname']
+      group_interval: 1m
+      repeat_interval: 2h
+
+    # 信息告警：仅钉钉
+    - match:
+        severity: info
+      receiver: 'info-dingtalk'
+      group_interval: 5m
+      repeat_interval: 12h
+
+inhibit_rules:
+  - source_matchers: [severity="critical"]
+    target_matchers: [severity="warning"]
+    equal: [alertname, instance]
+
+  - source_match:
+      alertname: 'ServiceDown'
+    target_match_re:
+      alertname: 'HighErrorRate|SlowResponseTime|HighDatabaseConnections'
+    equal: ['instance']
+
+receivers:
+  # 默认接收器：邮件 + 钉钉
+  - name: 'multi-channel-receiver'
+    email_configs:
+      - to: 'YOUR_EMAIL@163.com'
+        send_resolved: true
+        html: '{{ template "email.html" . }}'
+    webhook_configs:
+      - url: 'http://localhost:8060/dingtalk/warning/send'
+        send_resolved: true
+
+  # ============ 紧急告警 ============
+
+  - name: 'critical-email'
+    email_configs:
+      - to: 'YOUR_EMAIL@163.com'
+        send_resolved: true
+        html: '{{ template "email.html" . }}'
+        headers:
+          Subject: '[紧急] TaskManager 告警 - {{ .GroupLabels.alertname }}'
+
+  - name: 'critical-dingtalk'
+    webhook_configs:
+      - url: 'http://localhost:8060/dingtalk/critical/send'
+        send_resolved: true
+
+  # ============ 警告告警 ============
+
+  - name: 'warning-email'
+    email_configs:
+      - to: 'YOUR_EMAIL@163.com'
+        send_resolved: true
+        html: '{{ template "email.html" . }}'
+        headers:
+          Subject: '[警告] TaskManager 告警 - {{ .GroupLabels.alertname }}'
+
+  - name: 'warning-dingtalk'
+    webhook_configs:
+      - url: 'http://localhost:8060/dingtalk/warning/send'
+        send_resolved: true
+
+  # ============ 信息告警 ============
+
+  - name: 'info-dingtalk'
+    webhook_configs:
+      - url: 'http://localhost:8060/dingtalk/info/send'
+        send_resolved: false

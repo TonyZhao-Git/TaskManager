@@ -1,0 +1,68 @@
+global:
+  scrape_interval: 30s
+  scrape_timeout: 10s
+  evaluation_interval: 30s
+  external_labels:
+    project: taskmanager
+    environment: production
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['localhost:9093']
+
+rule_files:
+  - 'rules/taskmanager_alerts.yml'
+
+scrape_configs:
+
+  # =============================================
+  # 1. TaskManager Flask 后端 (应用指标)
+  # =============================================
+  - job_name: 'taskmanager-backend'
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['localhost:5000']
+        labels:
+          service: 'backend'
+          app: 'taskmanager'
+
+  # =============================================
+  # 2. MySQL 数据库监控
+  #    前置条件: 安装并启动 mysqld_exporter
+  #    安装: https://github.com/prometheus/mysqld_exporter
+  # =============================================
+  - job_name: 'taskmanager-mysql'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['localhost:9104']
+        labels:
+          service: 'mysql'
+          app: 'taskmanager'
+
+  # =============================================
+  # 3. Redis 缓存监控
+  #    前置条件: 安装并启动 redis_exporter
+  #    安装: https://github.com/oliver006/redis_exporter
+  # =============================================
+  - job_name: 'taskmanager-redis'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['localhost:9121']
+        labels:
+          service: 'redis'
+          app: 'taskmanager'
+
+  # =============================================
+  # 4. 宿主机系统监控 (Node Exporter)
+  #    前置条件: 安装并启动 node_exporter
+  #    安装: https://github.com/prometheus/node_exporter
+  # =============================================
+  - job_name: 'node'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['localhost:9100']
+        labels:
+          service: 'host'
+          app: 'taskmanager'

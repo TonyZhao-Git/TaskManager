@@ -1,0 +1,16 @@
+{{ define "alertmanager.tmpl" }}
+{{- range .Alerts }}
+{{- if eq .Status "firing" }}
+🔴 **告警触发**
+{{- else }}
+🟢 **告警恢复**
+{{- end }}
+**告警名称:** {{ .Labels.alertname }}
+**严重级别:** {{ .Labels.severity | toUpper }}
+**服务:** {{ .Labels.service | default "N/A" }}
+**实例:** {{ .Labels.instance | default "N/A" }}
+**时间:** {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+**详情:** {{ .Annotations.description }}
+{{ if .Annotations.runbook_url }}**处理手册:** {{ .Annotations.runbook_url }}{{ end }}
+{{ end }}
+{{ end }}

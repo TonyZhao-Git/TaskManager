@@ -1,0 +1,155 @@
+groups:
+  - name: taskmanager_alerts
+    interval: 30s
+    rules:
+
+      # ==================== 紧急级别 - Critical ====================
+
+      # 服务宕机
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "服务 {{ $labels.instance }} 已停止"
+          description: "实例 {{ $labels.instance }} (job={{ $labels.job }}) 已停止运行超过 1 分钟"
+
+      # 内存使用率 > 90%（你之前遇到过的内存耗尽问题）
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 2m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "服务器内存使用率超过 90%"
+          description: "当前内存使用率 {{ $value | printf \"%.1f\" }}%，系统可能即将 OOM"
+
+      # CPU I/O等待过高（你之前遇到过的 wa 94.5% 问题）
+      - alert: HighCPUWait
+        expr: avg(rate(node_cpu_seconds_total{mode="iowait"}[5m])) * 100 > 30
+        for: 3m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "CPU I/O 等待超过 30%"
+          description: "磁盘 I/O 严重阻塞，当前 iowait={{ $value | printf \"%.1f\" }}%，可能因内存不足导致大量 swap"
+
+      # 磁盘即将满
+      - alert: DiskFull
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "根分区磁盘使用率超过 90%"
+          description: "当前使用率 {{ $value | printf \"%.1f\" }}%，剩余空间不足"
+
+      # ==================== 警告级别 - Warning ====================
+
+      # 内存使用率 > 80%
+      - alert: MemoryWarning
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "服务器内存使用率超过 80%"
+          description: "当前内存使用率 {{ $value | printf \"%.1f\" }}%，请关注内存趋势"
+
+      # CPU使用率 > 80%
+      - alert: HighCPUUsage
+        expr: (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "CPU 使用率超过 80%"
+          description: "当前 CPU 使用率 {{ $value | printf \"%.1f\" }}%，持续超过 5 分钟"
+
+      # 后端5xx错误率 > 5%
+      - alert: HighErrorRate
+        expr: |
+          (sum(rate(flask_http_request_total{status=~"5.."}[5m]))
+           / sum(rate(flask_http_request_total[5m]))) * 100 > 5
+        for: 3m
+        labels:
+          severity: warning
+          category: application
+        annotations:
+          summary: "后端 5xx 错误率超过 5%"
+          description: "当前错误率 {{ $value | printf \"%.1f\" }}%，请检查后端日志"
+
+      # 后端P95响应时间 > 2秒
+      - alert: SlowResponseTime
+        expr: histogram_quantile(0.95, sum(rate(flask_http_request_duration_seconds_bucket[5m])) by (le)) > 2
+        for: 5m
+        labels:
+          severity: warning
+          category: application
+        annotations:
+          summary: "后端 P95 响应时间超过 2 秒"
+          description: "当前 P95 响应时间 {{ $value | printf \"%.2f\" }}s"
+
+      # MySQL连接数过高
+      - alert: HighDatabaseConnections
+        expr: mysql_global_status_threads_connected > 25
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "MySQL 连接数过高"
+          description: "当前连接数 {{ $value }}，已配置 max_connections=30"
+
+      # MySQL慢查询
+      - alert: MySQLSlowQueries
+        expr: rate(mysql_global_status_slow_queries[5m]) > 0.5
+        for: 3m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "MySQL 慢查询增多"
+          description: "每分钟新增 {{ $value | printf \"%.1f\" }} 个慢查询"
+
+      # Redis内存使用率过高
+      - alert: HighRedisMemoryUsage
+        expr: (redis_memory_used_bytes / redis_memory_max_bytes) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: cache
+        annotations:
+          summary: "Redis 内存使用率超过 80%"
+          description: "当前使用率 {{ $value | printf \"%.1f\" }}%，缓存即将被驱逐"
+
+      # 磁盘使用率 > 80%
+      - alert: DiskUsageWarning
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "根分区磁盘使用率超过 80%"
+          description: "当前使用率 {{ $value | printf \"%.1f\" }}%"
+
+      # ==================== 信息级别 - Info ====================
+
+      # 磁盘空间预测（24小时内将满）
+      - alert: DiskFullPrediction
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[6h], 24 * 3600) < 0
+        for: 1h
+        labels:
+          severity: info
+          category: resource
+        annotations:
+          summary: "磁盘预计 24 小时内将满"
+          description: "根据过去 6 小时趋势，磁盘空间将在 24 小时内耗尽"

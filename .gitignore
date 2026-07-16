@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+*.db
+instance/
+*.pyc
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.production
+.env.local
+
+# Uploads
+uploads/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Coverage
+htmlcov/
+.coverage
+.coveragerc
+
+# Docker volumes data
+mysql_data/
+redis_data/
+
+# Prometheus data
+/var/lib/prometheus/
+
+# Grafana data
+/var/lib/grafana/
+
+# Prometheus multiprocess dir
+.prometheus_multiproc/
+
+# 简历文件
+*简历*
+
+# 压力测试工具
+hey*
+
+# 简历和文档文件
+*简历*
+*运维故障处理*
