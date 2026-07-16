@@ -216,7 +216,7 @@ with app.app_context():
         db.session.add(Role(name='user', description='普通用户'))
     if not User.query.filter_by(username='admin').first():
         admin = User(username='admin', email='admin@example.com',
-                     password_hash=generate_password_hash('admin123'), is_active=True)
+                     password_hash=generate_password_hash('<YOUR_ADMIN_PASSWORD>'), is_active=True)
         admin.roles.append(Role.query.filter_by(name='admin').first())
         db.session.add(admin)
     db.session.commit()

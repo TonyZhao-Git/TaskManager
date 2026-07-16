@@ -2,7 +2,7 @@
 
 > 报告日期：2026-05-27  
 > 部署目标：阿里云 ECS（CentOS）云服务器  
-> 服务器 IP：8.140.237.169
+> 服务器 IP：<SERVER_IP>
 
 ---
 
@@ -60,7 +60,7 @@ TaskManager 是一款基于 Python Flask + Vue 3 的全功能任务管理平台�
 | **操作系统** | CentOS（阿里云 ECS） |
 | **Docker 版本** | 最新稳定版 |
 | **Docker Compose** | v2.27.0 |
-| **公网 IP** | 8.140.237.169 |
+| **公网 IP** | <SERVER_IP> |
 | **开放端口** | 80 (HTTP) |
 
 ### 2.2 容器资源分配
@@ -119,10 +119,10 @@ Gunicorn (backend 容器 :5000)
 mkdir -p /home/taskmanager
 
 # 2. 上传项目文件（本地执行）
-scp -r .\backend root@8.140.237.169:/home/taskmanager/
-scp -r .\frontend root@8.140.237.169:/home/taskmanager/
-scp docker-compose.yml root@8.140.237.169:/home/taskmanager/
-scp .env.production root@8.140.237.169:/home/taskmanager/
+scp -r .\backend root@<SERVER_IP>:/home/taskmanager/
+scp -r .\frontend root@<SERVER_IP>:/home/taskmanager/
+scp docker-compose.yml root@<SERVER_IP>:/home/taskmanager/
+scp .env.production root@<SERVER_IP>:/home/taskmanager/
 
 # 3. 服务器上安装 Docker
 curl -fsSL https://get.docker.com | bash
@@ -154,7 +154,7 @@ with app.app_context():
     db.session.add(admin_role)
     db.session.add(user_role)
     admin = User(username='admin', email='admin@example.com',
-                 password_hash=generate_password_hash('admin123'), is_active=True)
+                 password_hash=generate_password_hash('<YOUR_ADMIN_PASSWORD>'), is_active=True)
     admin.roles.append(admin_role)
     db.session.add(admin)
     db.session.commit()
@@ -472,7 +472,7 @@ docker compose exec -T mysql mysql -u root -p taskmanager < backup.sql
 | 字段 | 值 |
 |------|-----|
 | **用户名** | admin |
-| **密码** | admin123 |
+| **密码** | <YOUR_ADMIN_PASSWORD> |
 | **角色** | admin（管理员） |
 
 > **警告**：生产环境部署后请立即修改默认密码！

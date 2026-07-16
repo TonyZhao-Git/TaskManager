@@ -4,18 +4,18 @@
 
 | 服务 | 地址 | 账号密码 |
 |------|------|----------|
-| Grafana | http://8.140.237.169:3000 | admin / =Nf$VE;_!m^{oDgE |
-| Prometheus | http://8.140.237.169:9090 | 无需认证 |
-| Alertmanager | http://8.140.237.169:9093 | 无需认证 |
+| Grafana | http://<SERVER_IP>:3000 | admin / <YOUR_GRAFANA_PASSWORD> |
+| Prometheus | http://<SERVER_IP>:9090 | 无需认证 |
+| Alertmanager | http://<SERVER_IP>:9093 | 无需认证 |
 
 ---
 
-## 二、Grafana 操作（http://8.140.237.169:3000）
+## 二、Grafana 操作（http://<SERVER_IP>:3000）
 
 ### 2.1 登录
 
-1. 浏览器打开 http://8.140.237.169:3000
-2. 输入用户名 `admin`，密码 `=Nf$VE;_!m^{oDgE`
+1. 浏览器打开 http://<SERVER_IP>:3000
+2. 输入用户名 `admin`，密码 `<YOUR_GRAFANA_PASSWORD>`
 3. 点击 **Log In**
 
 ### 2.2 查看仪表盘
@@ -122,11 +122,11 @@ redis_memory_used_bytes
 
 ---
 
-## 三、Prometheus 操作（http://8.140.237.169:9090）
+## 三、Prometheus 操作（http://<SERVER_IP>:9090）
 
 ### 3.1 查询数据（PromQL）
 
-1. 打开 http://8.140.237.169:9090
+1. 打开 http://<SERVER_IP>:9090
 2. 默认进入 **Graph** 页面
 3. 在查询框输入 PromQL，点击 **Execute**
 
@@ -231,11 +231,11 @@ rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rat
 
 ---
 
-## 四、Alertmanager 操作（http://8.140.237.169:9093）
+## 四、Alertmanager 操作（http://<SERVER_IP>:9093)
 
 ### 4.1 查看当前告警
 
-1. 打开 http://8.140.237.169:9093
+1. 打开 http://<SERVER_IP>:9093
 2. 默认显示当前活跃的告警列表
 3. 每条告警显示：
    - **告警名称**（Alertname）
@@ -352,7 +352,7 @@ curl -XPOST http://localhost:9093/api/v2/alerts -H "Content-Type: application/js
 ### 6.1 临时关闭某条告警
 
 **方法一：Alertmanager 静默**
-1. http://8.140.237.169:9093 → Silences → New Silence
+1. http://<SERVER_IP>:9093 → Silences → New Silence
 2. Matchers 填 `alertname=要关闭的告警名`
 3. 设置时长，创建
 

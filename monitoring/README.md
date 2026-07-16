@@ -449,7 +449,7 @@ curl -s http://localhost:9093/api/v2/status | python3 -m json.tool
 ```bash
 # 导入仪表盘
 curl -X POST http://localhost:3000/api/dashboards/db \
-  -u admin:=Nf$VE;_!m^{oDgE \
+  -u admin:<YOUR_GRAFANA_PASSWORD> \
   -H "Content-Type: application/json" \
   -d @/home/taskmanager/monitoring/grafana/dashboards/taskmanager-overview.json
 ```

@@ -568,9 +568,9 @@ curl -s http://localhost:9093/api/v2/alerts | python3 -m json.tool
 
 | 服务 | 地址 | 账号 |
 |------|------|------|
-| Grafana | http://8.140.237.169:3000 | admin |
-| Prometheus | http://8.140.237.169:9090 | 无需认证 |
-| Alertmanager | http://8.140.237.169:9093 | 无需认证 |
+| Grafana | http://<SERVER_IP>:3000 | admin |
+| Prometheus | http://<SERVER_IP>:9090 | 无需认证 |
+| Alertmanager | http://<SERVER_IP>:9093 | 无需认证 |
 
 ### 6.2 TaskManager Overview 仪表盘
 
@@ -779,11 +779,11 @@ chmod +x hey_linux_amd64 && mv hey_linux_amd64 /usr/local/bin/hey
 # 压测登录接口（500请求，20并发）
 hey -n 500 -c 20 -m POST -H "Content-Type: application/json" \
   -d '{"username":"admin","password":"your_password"}' \
-  http://8.140.237.169:80/api/v1/auth/login
+  http://<SERVER_IP>:80/api/v1/auth/login
 
 # 压测任务列表（需替换token）
 hey -n 1000 -c 50 -H "Authorization: Bearer YOUR_TOKEN" \
-  http://8.140.237.169:80/api/v1/tasks
+  http://<SERVER_IP>:80/api/v1/tasks
 ```
 
 #### ab（Apache Bench，系统自带）
@@ -797,7 +797,7 @@ echo '{"username":"admin","password":"your_password"}' > login.json
 
 # 压测
 ab -n 500 -c 20 -p login.json -T "application/json" \
-  http://8.140.237.169:80/api/v1/auth/login
+  http://<SERVER_IP>:80/api/v1/auth/login
 ```
 
 #### wrk（高并发）
@@ -808,7 +808,7 @@ yum install -y git gcc make
 git clone https://github.com/wg/wrk.git && cd wrk && make && cp wrk /usr/local/bin/
 
 # 压测（2线程，50连接，30秒）
-wrk -t2 -c50 -d30s http://8.140.237.169:80/
+wrk -t2 -c50 -d30s http://<SERVER_IP>:80/
 
 # POST 请求需 lua 脚本
 cat > post.lua << 'EOF'
@@ -816,7 +816,7 @@ wrk.method = "POST"
 wrk.body = '{"username":"admin","password":"your_password"}'
 wrk.headers["Content-Type"] = "application/json"
 EOF
-wrk -t2 -c50 -d30s -s post.lua http://8.140.237.169:80/api/v1/auth/login
+wrk -t2 -c50 -d30s -s post.lua http://<SERVER_IP>:80/api/v1/auth/login
 ```
 
 ### 8.3 压测时观察监控
